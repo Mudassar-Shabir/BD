@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HBD FIAZ | 16</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ffcc00;
+            --pink: #ff007f;
+            --cyan: #00f2fe;
+            --dark: #050505;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a1a2e 0%, var(--dark) 100%);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* --- DECORATIONS: FAIRY LIGHTS --- */
+        .lights {
+            position: fixed;
+            top: 0; width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0; margin: 0;
+            z-index: 100;
+        }
+
+        .bulb {
+            list-style: none;
+            width: 12px; height: 18px;
+            border-radius: 50%;
+            animation: glow 1s infinite alternate;
+        }
+        .bulb:nth-child(odd) { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation-delay: 0.2s; }
+        .bulb:nth-child(even) { background: var(--pink); box-shadow: 0 0 10px var(--pink); animation-delay: 0.5s; }
+        .bulb:nth-child(3n) { background: var(--gold); box-shadow: 0 0 10px var(--gold); animation-delay: 0.8s; }
+
+        @keyframes glow { from { opacity: 0.3; } to { opacity: 1; transform: scale(1.1); } }
+
+        /* --- DECORATIONS: BALLOONS --- */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 40px; height: 50px;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: floatUp 10s infinite ease-in;
+            z-index: 1;
+        }
+        @keyframes floatUp {
+            to { transform: translateY(-120vh) translateX(40px) rotate(20deg); }
+        }
+
+        /* --- MAIN CARD: GLASSMORPHISM --- */
+        .card {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 360px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+
+        .label {
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 4rem;
+            margin: 0;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, var(--gold), #888);
+            -webkit-background-clip: text;
+            background-clip: text; /* Fixes your VS Code Warning */
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(255,204,0,0.3));
+        }
+
+        .nickname {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--pink);
+            margin-top: -10px;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.4);
+        }
+
+        /* --- INTERACTIVE 3D GIFT --- */
+        .gift-zone {
+            margin: 40px auto;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .gift-box-3d {
+            width: 80px; height: 80px;
+            background: var(--gold);
+            margin: 0 auto;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spin 4s infinite linear;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+
+        .gift-box-3d::before { /* Ribbon Vertical */
+            content: ''; position: absolute; left: 35px; width: 10px; height: 100%; background: var(--pink);
+        }
+        .gift-box-3d::after { /* Ribbon Horizontal */
+            content: ''; position: absolute; top: 35px; width: 100%; height: 10px; background: var(--pink);
+        }
+
+        @keyframes spin {
+            from { transform: rotateY(0deg) rotateX(10deg); }
+            to { transform: rotateY(360deg) rotateX(10deg); }
+        }
+
+        /* --- SURPRISE MESSAGE --- */
+        #reveal-area {
+            display: none;
+            margin-top: 20px;
+            animation: slideUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.8); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .age-badge {
+            background: linear-gradient(90deg, var(--pink), var(--gold));
+            color: black;
+            padding: 5px 20px;
+            border-radius: 50px;
+            font-weight: 900;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .btn-reload {
+            margin-top: 25px;
+            padding: 10px 25px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <ul class="lights">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div>
+    </ul>
+
+    <div id="balloons-container"></div>
+
+    <div class="card">
+        <div id="start-view">
+            <div class="label">Happy 16th Birthday</div>
+            <h1>FIAZ</h1>
+            <div class="nickname">Mithu</div>
+
+            <div class="gift-zone" onclick="openGift()">
+                <div class="gift-box-3d"></div>
+                <p style="margin-top: 25px; font-size: 0.8rem; color: #888;">TAP THE GIFT BOX</p>
+            </div>
+        </div>
+
+        <div id="reveal-area">
+            <div class="age-badge">LEVEL 16 UNLOCKED 🔓</div>
+            <h2 style="margin: 0; color: var(--gold);">Happy Birthday Mithu!</h2>
+            <p style="font-size: 0.9rem; line-height: 1.6; color: #ddd;">
+                Wishing you a year full of massive success, epic adventures, and all the happiness in the world. 
+                Keep being the unique legend you are!
+            </p>
+            <button class="btn-reload" onclick="location.reload()">RE-PLAY MAGIC</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Generate Floating Balloons
+        const bContainer = document.getElementById('balloons-container');
+        const bColors = ['#ff007f', '#00f2fe', '#ffd700', '#7fff00'];
+        
+        for (let i = 0; i < 15; i++) {
+            let b = document.createElement('div');
+            b.className = 'balloon';
+            b.style.left = Math.random() * 100 + 'vw';
+            b.style.backgroundColor = bColors[Math.floor(Math.random() * bColors.length)];
+            b.style.animationDelay = (Math.random() * 8) + 's';
+            b.style.animationDuration = (6 + Math.random() * 4) + 's';
+            bContainer.appendChild(b);
+        }
+
+        // 2. Surprise Function
+        function openGift() {
+            // Trigger Epic Confetti
+            var end = Date.now() + (3 * 1000);
+            var colors = ['#ffcc00', '#ff007f', '#ffffff', '#00f2fe'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            // Toggle UI
+            document.getElementById('start-view').style.display = 'none';
+            document.getElementById('reveal-area').style.display = 'block';
+            document.body.style.background = "#050505";
+        }
+    </script>
+</body>
+</html>
